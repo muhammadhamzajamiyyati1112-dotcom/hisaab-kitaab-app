@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="مدرسی فنڈ، مدرسہ طالبعلمی فیس، ٹویشن فیس اور ماہانہ قرض کے حساب کی آسان اردو ایپ" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حساب کتاب" />
+  <title>میرا حساب کتاب — یومیہ آمدن، خرچ اور قرض کا روزنامچہ</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="./icon-192.png" alt="حساب کتاب آئیکن" />
+        </div>
+        <div style="min-width:0;">
+          <h1 class="title-lg">میرا حساب کتاب</h1>
+          <p id="header-subtitle" class="text-xs text-muted">یومیہ آمدن، خرچ اور ماہانہ قرضوں کا روزنامچہ</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button id="btn-theme-toggle" type="button" class="btn btn-soft btn-icon" title="تھیم تبدیل کریں" aria-label="تھیم تبدیل کریں">
+          <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button id="btn-quick-income" type="button" class="btn btn-income">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          آمدن درج کریں
+        </button>
+        <button id="btn-quick-expense" type="button" class="btn btn-expense">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>
+          خرچ درج کریں
+        </button>
+      </div>
+    </header>
+
+    <!-- PWA Install Banner (auto-shown when browser supports install prompt) -->
+    <div id="install-banner" class="hidden install-banner no-print">
+      <div class="row" style="min-width:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" class="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span>اسے اپنے موبائل کی ہوم اسکرین پر بطور <strong>ایپ انسٹال</strong> کریں (انٹرنیٹ کے بغیر بھی چلے گی)۔</span>
+      </div>
+      <div class="row shrink-0">
+        <button id="btn-install-app" type="button" class="btn btn-primary btn-sm">ایپ انسٹال کریں</button>
+        <button id="btn-dismiss-install" type="button" class="btn btn-soft btn-xs">بعد میں</button>
+      </div>
+    </div>
+
+    <!-- iPhone Safari Install Hint -->
+    <div id="ios-install-hint" class="hidden install-banner no-print">
+      <span>آئی فون پر انسٹال کرنے کے لیے Safari میں <strong>Share (شیئر)</strong> بٹن دبائیں اور <strong>Add to Home Screen</strong> منتخب کریں۔</span>
+      <button id="btn-dismiss-ios" type="button" class="btn btn-soft btn-xs">ٹھیک ہے</button>
+    </div>
+
+    <!-- Sample Data Notice -->
+    <div id="sample-banner" class="hidden sample-banner tint-warning no-print">
+      <div class="row" style="min-width:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span>یہ سمجھنے کے لیے <strong>نمونہ ڈیٹا</strong> شامل ہے — اپنا حقیقی حساب شروع کرنے کے لیے اسے صاف کریں۔</span>
+      </div>
+      <div class="row shrink-0">
+        <button id="btn-clear-sample" type="button" class="btn btn-sm tint-warning">نمونہ ڈیٹا صاف کریں</button>
+        <button id="btn-hide-sample-banner" type="button" class="link-btn" style="color:inherit;opacity:0.85;">چھپائیں</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs no-print" aria-label="مین نیویگیشن">
+      <button type="button" data-tab="daily" class="tab-btn active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        یومیہ رپورٹ
+      </button>
+      <button type="button" data-tab="ledger" class="tab-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        مکمل کھاتہ
+      </button>
+      <button type="button" data-tab="loans" class="tab-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        قرض جات
+        <span id="nav-loan-badge" class="hidden badge badge-round tint-warning num">0</span>
+      </button>
+      <button type="button" data-tab="monthly" class="tab-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        ماہانہ رپورٹ
+      </button>
+      <button type="button" data-tab="settings" class="tab-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        بیک اپ اور سیٹنگز
+      </button>
+    </nav>
+
+    <!-- Main Views -->
+    <main id="main-content" class="stack">
+
+      <!-- TAB 1: DAILY REPORT -->
+      <section id="view-daily" class="stack fade-in">
+        <div class="card row-between">
+          <div class="row-wrap no-print">
+            <button id="btn-prev-day" type="button" class="btn btn-soft btn-sm">→ پچھلا</button>
+            <input id="daily-date-input" type="date" class="input input-auto num" />
+            <button id="btn-next-day" type="button" class="btn btn-soft btn-sm">اگلا ←</button>
+            <button id="btn-today" type="button" class="btn btn-sm tint-primary">آج</button>
+          </div>
+          <div class="row-wrap">
+            <span id="daily-date-label" class="text-sm font-bold"></span>
+            <button id="btn-copy-daily" type="button" class="btn btn-soft btn-sm no-print">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              رپورٹ کاپی کریں
+            </button>
+            <button id="btn-print-daily" type="button" class="btn btn-soft btn-sm no-print">پرنٹ</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card stack-xs">
+            <div class="row-between">
+              <span class="text-xs text-muted">آج کی کل آمدن</span>
+              <span class="badge badge-round tint-success">+</span>
+            </div>
+            <div id="daily-total-income" class="kpi-val text-success num">0 روپے</div>
+            <div id="daily-income-count" class="text-xs text-muted">0 اندراجات</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="row-between">
+              <span class="text-xs text-muted">آج کا کل خرچ</span>
+              <span class="badge badge-round tint-error">-</span>
+            </div>
+            <div id="daily-total-expense" class="kpi-val text-error num">0 روپے</div>
+            <div id="daily-expense-count" class="text-xs text-muted">0 اندراجات</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="row-between">
+              <span class="text-xs text-muted">آج کی خالص بچت</span>
+              <span class="badge badge-round tint-primary">=</span>
+            </div>
+            <div id="daily-net-balance" class="kpi-val num">0 روپے</div>
+            <div id="daily-month-balance-hint" class="text-xs text-muted">اس مہینے کی بچت: 0 روپے</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="row-between">
+              <span class="text-xs text-muted">قرضوں کا خلاصہ</span>
+              <button type="button" data-goto-tab="loans" class="link-btn no-print">تفصیل</button>
+            </div>
+            <div class="stack-xs text-sm" style="margin-top:2px;">
+              <div class="row-between"><span class="text-muted">دینا باقی:</span><span id="daily-payable-total" class="font-bold text-error num">0</span></div>
+              <div class="row-between"><span class="text-muted">لینا باقی:</span><span id="daily-receivable-total" class="font-bold text-success num">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2 class="title-md">آمدن کے تین ذرائع کا حال</h2>
+            <span class="text-xs text-muted">منتخب دن اور موجودہ مہینہ</span>
+          </div>
+          <div id="daily-income-sources-grid" class="grid-3"></div>
+        </div>
+
+        <div id="daily-loan-reminder-card" class="hidden card stack-sm">
+          <div class="row-between">
+            <div class="row">
+              <span class="badge tint-warning">یاددہانی</span>
+              <h2 class="title-md">اس مہینے کی واجب الادا / قابلِ وصول قسطیں</h2>
+            </div>
+            <button type="button" data-goto-tab="loans" class="link-btn no-print">تمام قرض دیکھیں ←</button>
+          </div>
+          <div id="daily-loan-reminder-list" class="grid-2"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2 class="title-md">اس دن کے تمام اندراجات</h2>
+            <select id="daily-filter-type" class="input input-auto no-print">
+              <option value="all">تمام</option>
+              <option value="income">صرف آمدن</option>
+              <option value="expense">صرف خرچ</option>
+            </select>
+          </div>
+          <div id="daily-transactions-list" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LEDGER -->
+      <section id="view-ledger" class="hidden stack fade-in">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2 class="title-md">مکمل کھاتہ اور تلاش</h2>
+            <span id="ledger-summary-pill" class="text-xs text-muted"></span>
+          </div>
+
+          <div class="grid-filters">
+            <input id="ledger-search" type="search" placeholder="نام، تفصیل یا رقم تلاش کریں..." class="input" />
+            <select id="ledger-type-filter" class="input">
+              <option value="all">تمام قسمیں (آمدن + خرچ)</option>
+              <option value="income">صرف آمدن</option>
+              <option value="expense">صرف خرچ</option>
+            </select>
+            <select id="ledger-category-filter" class="input">
+              <option value="all">تمام ذرائع / مدات</option>
+            </select>
+            <input id="ledger-month-filter" type="month" class="input num" title="مہینہ منتخب کریں" />
+          </div>
+
+          <div class="row-between text-xs">
+            <div class="row-wrap">
+              <span>کل آمدن: <strong id="ledger-sum-income" class="text-success num">0 روپے</strong></span>
+              <span>کل خرچ: <strong id="ledger-sum-expense" class="text-error num">0 روپے</strong></span>
+              <span>بچت / فرق: <strong id="ledger-sum-net" class="num">0 روپے</strong></span>
+            </div>
+            <button id="btn-reset-ledger-filters" type="button" class="link-btn">فلٹر صاف کریں</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>تاریخ</th>
+                  <th>قسم / مد</th>
+                  <th>نام / تفصیل</th>
+                  <th>طریقہ</th>
+                  <th class="left">رقم</th>
+                  <th class="center no-print">عمل</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-table-body"></tbody>
+            </table>
+          </div>
+          <div id="ledger-empty-state" class="hidden" style="padding:28px;text-align:center;color:var(--muted-foreground);">
+            اس تلاش کے مطابق کوئی اندراج نہیں ملا۔
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOANS -->
+      <section id="view-loans" class="hidden stack fade-in">
+        <div class="grid-3">
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">کل قرض جو میں نے دینا ہے (باقی)</div>
+            <div id="loans-kpi-payable" class="kpi-val text-error num">0 روپے</div>
+            <div id="loans-kpi-payable-monthly" class="text-xs text-muted">ماہانہ قسط: 0 روپے</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">کل قرض جو میں نے لینا ہے (باقی)</div>
+            <div id="loans-kpi-receivable" class="kpi-val text-success num">0 روپے</div>
+            <div id="loans-kpi-receivable-monthly" class="text-xs text-muted">ماہانہ وصولی: 0 روپے</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">اس مہینے کی قسطوں کی صورتحال</div>
+            <div id="loans-kpi-due-count" class="kpi-val num">0</div>
+            <div id="loans-kpi-due-hint" class="text-xs text-muted">ماہانہ قسطیں باقی ہیں</div>
+          </div>
+        </div>
+
+        <div class="card row-between">
+          <div class="row-wrap">
+            <button type="button" data-loan-filter="all" class="loan-filter-btn tab-btn active" style="padding:6px 12px;font-size:0.82rem;">تمام</button>
+            <button type="button" data-loan-filter="payable" class="loan-filter-btn tab-btn" style="padding:6px 12px;font-size:0.82rem;">دینے والے (لیا ہوا)</button>
+            <button type="button" data-loan-filter="receivable" class="loan-filter-btn tab-btn" style="padding:6px 12px;font-size:0.82rem;">لینے والے (دیا ہوا)</button>
+          </div>
+          <button id="btn-add-loan" type="button" class="btn btn-primary btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            نیا قرض درج کریں
+          </button>
+        </div>
+
+        <div id="loans-list-container" class="grid-2"></div>
+      </section>
+
+      <!-- TAB 4: MONTHLY REPORT -->
+      <section id="view-monthly" class="hidden stack fade-in">
+        <div class="card row-between">
+          <div class="row-wrap no-print">
+            <button id="btn-prev-month" type="button" class="btn btn-soft btn-sm">→ پچھلا مہینہ</button>
+            <input id="monthly-picker" type="month" class="input input-auto num" />
+            <button id="btn-next-month" type="button" class="btn btn-soft btn-sm">اگلا مہینہ ←</button>
+          </div>
+          <div class="row-wrap">
+            <span id="monthly-label" class="text-sm font-bold"></span>
+            <button id="btn-copy-monthly" type="button" class="btn btn-soft btn-sm no-print">خلاصہ کاپی کریں</button>
+            <button id="btn-print-monthly" type="button" class="btn btn-soft btn-sm no-print">پرنٹ</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">ماہانہ کل آمدن</div>
+            <div id="monthly-kpi-income" class="kpi-val text-success num">0 روپے</div>
+            <div id="monthly-kpi-pure-income" class="text-xs text-muted">3 ذرائع سے: 0 روپے</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">ماہانہ کل خرچ</div>
+            <div id="monthly-kpi-expense" class="kpi-val text-error num">0 روپے</div>
+            <div id="monthly-kpi-avg-expense" class="text-xs text-muted">یومیہ اوسط خرچ: 0 روپے</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">ماہانہ خالص بچت</div>
+            <div id="monthly-kpi-net" class="kpi-val num">0 روپے</div>
+            <div id="monthly-kpi-savings-rate" class="text-xs text-muted">بچت شرح: 0%</div>
+          </div>
+
+          <div class="card stack-xs">
+            <div class="text-xs text-muted">اس مہینے قرض لین دین</div>
+            <div class="stack-xs text-sm" style="margin-top:2px;">
+              <div class="row-between"><span class="text-muted">ادا کیا گیا:</span><span id="monthly-kpi-loan-paid" class="font-bold text-error num">0</span></div>
+              <div class="row-between"><span class="text-muted">وصول ہوا:</span><span id="monthly-kpi-loan-received" class="font-bold text-success num">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <h2 class="title-md">آمدن کے ذرائع کا تناسب</h2>
+            <div id="monthly-income-chart" class="donut-wrap"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <h2 class="title-md">اخراجات کی مدات کی تفصیل</h2>
+            <div id="monthly-expense-chart" class="stack-sm"></div>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2 class="title-md">ہفتہ وار آمدن بمقابلہ خرچ</h2>
+            <div class="row text-xs text-muted">
+              <span class="row" style="gap:4px;"><span class="sq-dot" style="background:var(--success);"></span> آمدن</span>
+              <span class="row" style="gap:4px;"><span class="sq-dot" style="background:var(--error);"></span> خرچ</span>
+            </div>
+          </div>
+          <div id="monthly-weekly-chart" class="chart-scroll"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS & BACKUP -->
+      <section id="view-settings" class="hidden stack fade-in">
+        <div class="card stack-sm">
+          <h2 class="title-md">بنیادی سیٹنگز</h2>
+          <div class="grid-2">
+            <div>
+              <label for="setting-owner-name" class="field-label">آپ کا نام / مدرسے کا نام (اختیاری)</label>
+              <input id="setting-owner-name" type="text" placeholder="مثال: مولانا احمد / دارالعلوم" class="input" />
+            </div>
+            <div>
+              <label for="setting-currency" class="field-label">کرنسی</label>
+              <select id="setting-currency" class="input">
+                <option value="روپے">پاکستانی روپے (روپے)</option>
+                <option value="Rs.">Rs.</option>
+                <option value="PKR">PKR</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <button id="btn-save-settings" type="button" class="btn btn-primary btn-sm">سیٹنگز محفوظ کریں</button>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2 class="title-md">ڈیٹا کا بیک اپ اور ایکسپورٹ</h2>
+          <p class="text-sm text-muted">
+            آپ کا تمام حساب کتاب آپ کے اپنے موبائل/کمپیوٹر پر آف لائن محفوظ رہتا ہے۔ محفوظ رکھنے یا دوسرے فون پر منتقل کرنے کے لیے باقاعدگی سے بیک اپ ڈاؤن لوڈ کرتے رہیں۔
+          </p>
+          <div class="row-wrap">
+            <button id="btn-export-json" type="button" class="btn btn-primary">JSON بیک اپ ڈاؤن لوڈ کریں</button>
+            <label class="btn btn-soft" style="cursor:pointer;">
+              بیک اپ بحال کریں
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btn-export-csv" type="button" class="btn btn-soft">ایکسل (CSV) رپورٹ ڈاؤن لوڈ کریں</button>
+          </div>
+          <div id="storage-stats" class="text-xs text-muted"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2 class="title-md">موبائل ایپ انسٹالیشن کی صورتحال</h2>
+          <p id="pwa-status-text" class="text-sm text-muted">آف لائن سپورٹ چیک ہو رہی ہے...</p>
+          <div class="row-wrap">
+            <button id="btn-settings-install" type="button" class="hidden btn btn-primary btn-sm">ایپ ہوم اسکرین پر انسٹال کریں</button>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2 class="title-md text-error">خطرناک اعمال (ڈیٹا صفائی)</h2>
+          <p class="text-sm text-muted">نیا حساب شروع کرنے سے پہلے بیک اپ ڈاؤن لوڈ کرنا بہتر ہے۔</p>
+          <div class="row-wrap">
+            <button id="btn-load-sample" type="button" class="btn btn-soft btn-sm">نمونہ ڈیٹا دوبارہ شامل کریں</button>
+            <button id="btn-wipe-all" type="button" class="btn btn-sm tint-error">تمام ڈیٹا صاف کریں</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Transaction -->
+  <div id="modal-tx" class="hidden modal-backdrop no-print">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modal-tx-title" class="title-md">نیا اندراج</h3>
+        <button type="button" data-close-modal="modal-tx" class="close-btn" aria-label="بند کریں">✕</button>
+      </div>
+      <form id="form-tx" class="stack-sm">
+        <input type="hidden" id="tx-id" />
+        <div class="grid-2">
+          <button type="button" id="tx-type-income" class="btn">آمدن (+)</button>
+          <button type="button" id="tx-type-expense" class="btn">خرچ (-)</button>
+        </div>
+        <div>
+          <label id="tx-cat-label" class="field-label">آمدن کا ذریعہ منتخب کریں</label>
+          <div id="tx-cat-pills" class="cat-pills"></div>
+          <input type="hidden" id="tx-category" required />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="tx-amount" class="field-label">رقم *</label>
+            <input id="tx-amount" type="number" min="1" step="any" required placeholder="مثال: 5000" class="input num" />
+          </div>
+          <div>
+            <label for="tx-date" class="field-label">تاریخ *</label>
+            <input id="tx-date" type="date" required class="input num" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="tx-method" class="field-label">ادائیگی کا طریقہ</label>
+            <select id="tx-method" class="input">
+              <option value="نقد">نقد (Cash)</option>
+              <option value="بینک">بینک ٹرانسفر</option>
+              <option value="ایزی پیسہ">ایزی پیسہ</option>
+              <option value="جاز کیش">جاز کیش</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-party" class="field-label">نام (طالبعلم / دکان / فرد)</label>
+            <input id="tx-party" type="text" placeholder="اختیاری" class="input" />
+          </div>
+        </div>
+        <div>
+          <label for="tx-note" class="field-label">تفصیل / نوٹ</label>
+          <input id="tx-note" type="text" placeholder="مختصر وضاحت (اختیاری)" class="input" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" data-close-modal="modal-tx" class="btn btn-soft">منسوخ</button>
+          <button id="btn-save-tx" type="submit" class="btn btn-primary">محفوظ کریں</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Loan -->
+  <div id="modal-loan" class="hidden modal-backdrop no-print">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modal-loan-title" class="title-md">نیا قرض درج کریں</h3>
+        <button type="button" data-close-modal="modal-loan" class="close-btn" aria-label="بند کریں">✕</button>
+      </div>
+      <form id="form-loan" class="stack-sm">
+        <input type="hidden" id="loan-id" />
+        <div class="grid-2">
+          <button type="button" id="loan-dir-payable" class="btn">میں نے دینا ہے (لیا ہوا)</button>
+          <button type="button" id="loan-dir-receivable" class="btn">میں نے لینا ہے (دیا ہوا)</button>
+        </div>
+        <div>
+          <label for="loan-person" class="field-label">فرد یا ادارے کا نام *</label>
+          <input id="loan-person" type="text" required placeholder="مثال: حافظ بلال / موٹرسائیکل قسط" class="input" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="loan-total" class="field-label">قرض کی کل رقم *</label>
+            <input id="loan-total" type="number" min="1" step="any" required placeholder="مثال: 50000" class="input num" />
+          </div>
+          <div>
+            <label for="loan-monthly" class="field-label">ماہانہ قسط (اختیاری)</label>
+            <input id="loan-monthly" type="number" min="0" step="any" placeholder="مثال: 5000" class="input num" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="loan-due-day" class="field-label">ہر مہینے کی تاریخ (1 تا 31)</label>
+            <input id="loan-due-day" type="number" min="1" max="31" placeholder="مثال: 5" class="input num" />
+          </div>
+          <div>
+            <label for="loan-start-date" class="field-label">شروع ہونے کی تاریخ *</label>
+            <input id="loan-start-date" type="date" required class="input num" />
+          </div>
+        </div>
+        <div>
+          <label for="loan-note" class="field-label">تفصیل / نوٹ</label>
+          <input id="loan-note" type="text" placeholder="مقصد یا شرائط (اختیاری)" class="input" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" data-close-modal="modal-loan" class="btn btn-soft">منسوخ</button>
+          <button type="submit" class="btn btn-primary">محفوظ کریں</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Loan Payment -->
+  <div id="modal-loan-pay" class="hidden modal-backdrop no-print">
+    <div class="modal-panel sm">
+      <div class="modal-header">
+        <h3 id="modal-loan-pay-title" class="title-md">قسط درج کریں</h3>
+        <button type="button" data-close-modal="modal-loan-pay" class="close-btn" aria-label="بند کریں">✕</button>
+      </div>
+      <form id="form-loan-pay" class="stack-sm">
+        <input type="hidden" id="lp-loan-id" />
+        <div id="lp-loan-info" class="subcard text-sm"></div>
+        <div class="grid-2">
+          <div>
+            <label for="lp-amount" class="field-label">رقم *</label>
+            <input id="lp-amount" type="number" min="1" step="any" required class="input num" />
+          </div>
+          <div>
+            <label for="lp-date" class="field-label">تاریخ *</label>
+            <input id="lp-date" type="date" required class="input num" />
+          </div>
+        </div>
+        <div>
+          <label for="lp-method" class="field-label">طریقہ</label>
+          <select id="lp-method" class="input">
+            <option value="نقد">نقد (Cash)</option>
+            <option value="بینک">بینک ٹرانسفر</option>
+            <option value="ایزی پیسہ">ایزی پیسہ</option>
+            <option value="جاز کیش">جاز کیش</option>
+          </select>
+        </div>
+        <div>
+          <label for="lp-note" class="field-label">نوٹ (اختیاری)</label>
+          <input id="lp-note" type="text" placeholder="مثال: دسمبر کی قسط" class="input" />
+        </div>
+        <label class="subcard row" style="align-items:flex-start;cursor:pointer;font-size:0.82rem;">
+          <input id="lp-sync-ledger" type="checkbox" checked style="margin-top:4px;accent-color:var(--primary);" />
+          <span id="lp-sync-label">اسے یومیہ روزنامچے میں بھی شامل کریں</span>
+        </label>
+        <div class="modal-footer">
+          <button type="button" data-close-modal="modal-loan-pay" class="btn btn-soft">منسوخ</button>
+          <button type="submit" class="btn btn-primary">قسط محفوظ کریں</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm -->
+  <div id="modal-confirm" class="hidden modal-backdrop no-print" style="align-items:center;padding:16px;">
+    <div class="modal-panel sm" style="border-radius:18px;">
+      <h3 id="confirm-title" class="title-md">تصدیق</h3>
+      <p id="confirm-message" class="text-sm text-muted"></p>
+      <div class="modal-footer">
+        <button id="confirm-cancel" type="button" class="btn btn-soft">نہیں</button>
+        <button id="confirm-ok" type="button" class="btn btn-expense">جی ہاں</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden toast no-print"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
